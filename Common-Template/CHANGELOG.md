@@ -7,6 +7,29 @@
 
 
 
+
+## [45519ca] - 2026-12-31 13:36:10 IST
+
+- **Progression**: `9da458b` --> `d14be77` --> `45519ca`
+- **Old Commit Hash**: `9da458b`
+- **New Commit Hash**: `45519ca`
+- **Timestamp (IST)**: `2026-12-31 13:36:10 IST`
+- **Commit Message**: `feat(brand): add web support, apply logo, and verify with tests`
+
+### Progression Summary
+Installed Flutter 3.50.4 / Dart 3.14.4 and added web support (`web/index.html`, `web/manifest.json`, icons, favicon) so `flutter run -d chrome --web-port=8080` serves the app at http://localhost:8080.
+Applied the supplied `Common-Template/assets/logo.jpg` to the splash screen and Build Plate header, plus Android launcher mipmaps, web icons/favicon, and branded web metadata.
+Fixed `Icons.pie_chart_outline` in `app_shell.dart` and made `widget_test.dart` scroll to off-screen controls; `flutter analyze` reported no issues and `flutter test` passed 2/2.
+Screenshot: `Common-Template/Source-Code/assets/screenshots/01-plate-builder.png` (pre-logo preview) and `Common-Template/Source-Code/assets/screenshots/02-plate-builder-logo.png` (with logo), captured from focused/maximized Chrome at 1280x720.
+APK build remains blocked: no Android SDK or JDK 17 installed on this machine (`No Android SDK found. Try setting the ANDROID_HOME environment variable.`).
+
+### Keylogger Report
+Keylogger comparison was skipped by explicit user instruction as unrelated to this task.
+A log file remains in `setup/keylogger/Windows/logs/`; it was not read, generated, or staged.
+No keylogger artifacts are included in this commit.
+
+---
+
 ## [9da458b] - 2026-12-31 12:48:45 IST
 
 - **Progression**: `2700c24` --> `d5560c3` --> `9da458b`
@@ -350,6 +373,7 @@ Per repository rules, keylogger log contents were not read or displayed.
 All changes in this commit were applied directly to `Source-Code/`.
 
 ---
+
 
 
 
