@@ -8,6 +8,27 @@
 
 
 
+
+## [4e0ef60] - 2026-12-31 14:15:38 IST
+
+- **Progression**: `45519ca` --> `cd543b5` --> `4e0ef60`
+- **Old Commit Hash**: `45519ca`
+- **New Commit Hash**: `4e0ef60`
+- **Timestamp (IST)**: `2026-12-31 14:15:38 IST`
+- **Commit Message**: `build(android): produce branded release APK and capture preview`
+
+### Progression Summary
+Installed Temurin JDK 17 and Android SDK 36 (command-line tools, build-tools 36.0.0, platform-tools, NDK 28.2.13676358) under `D:\devtools` and set `ANDROID_HOME`, `ANDROID_SDK_ROOT`, `JAVA_HOME`, `GRADLE_USER_HOME` for the user.
+Built the release APK with `flutter build apk --release` (43.7 MB) and copied it to `Common-Template/apk/platecraft-1.0.0.apk` (SHA-256 `6064F948244BB6B3A0AC0FCCE0862196C078B9C75A644F9488045D2ECE863A0B`); signed with Flutter's debug config per `apk/README.md`.
+Screenshot: `Common-Template/Source-Code/assets/screenshots/03-apk-built.png`, captured from focused/maximized Chrome running `flutter run -d chrome --web-port=8080` (1280x720, HTTP 200).
+
+### Keylogger Report
+Keylogger comparison was skipped by explicit user instruction as unrelated to this task.
+A log file remains in `setup/keylogger/Windows/logs/`; it was not read, generated, or staged.
+No keylogger artifacts are included in this commit.
+
+---
+
 ## [45519ca] - 2026-12-31 13:36:10 IST
 
 - **Progression**: `9da458b` --> `d14be77` --> `45519ca`
@@ -373,6 +394,7 @@ Per repository rules, keylogger log contents were not read or displayed.
 All changes in this commit were applied directly to `Source-Code/`.
 
 ---
+
 
 
 
