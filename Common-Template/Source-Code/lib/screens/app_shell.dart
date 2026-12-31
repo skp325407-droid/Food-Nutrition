@@ -1,6 +1,7 @@
 ﻿import 'package:material_ui/material_ui.dart';
 
 import '../models/plate_plan.dart';
+import 'daily_balance_screen.dart';
 import 'plate_screen.dart';
 import 'saved_plans_screen.dart';
 import 'tips_screen.dart';
@@ -16,6 +17,7 @@ class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
   int _plateRevision = 0;
   SavedPlate? _loadedPlan;
+  final Map<MealTime, SavedPlate> _dailyMeals = {};
 
   static const Map<FoodGroup, List<String>> _emptyFoods = {
     FoodGroup.vegetables: [],
@@ -105,6 +107,32 @@ class _AppShellState extends State<AppShell> {
     });
   }
 
+  void _addToDay(SavedPlate plate) {
+    setState(() {
+      _dailyMeals[plate.target.mealTime] = plate;
+    });
+  }
+
+  void _clearMeal(MealTime mealTime) {
+    setState(() {
+      _dailyMeals.remove(mealTime);
+    });
+  }
+
+  void _buildMeal(MealTime mealTime) {
+    _loadPlate(SavedPlate(
+      id: 'slot-${mealTime.name}',
+      name: '${mealTime.label} plate',
+      target: _presetTarget(
+        goal: DietaryGoal.balanced,
+        mealTime: mealTime,
+        portionSize: PortionSize.medium,
+      ),
+      foods: _emptyFoods,
+      isPreset: true,
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final screens = <Widget>[
@@ -112,11 +140,17 @@ class _AppShellState extends State<AppShell> {
         key: ValueKey<int>(_plateRevision),
         loadedPlan: _loadedPlan,
         onSavePlate: _savePlate,
+        onAddToDay: _addToDay,
       ),
       SavedPlansScreen(
         savedPlates: _savedPlates,
         onLoadPlate: _loadPlate,
         onDeletePlate: _deletePlate,
+      ),
+      DailyBalanceScreen(
+        dailyMeals: _dailyMeals,
+        onClearMeal: _clearMeal,
+        onBuildMeal: _buildMeal,
       ),
       const TipsScreen(),
     ];
@@ -136,6 +170,11 @@ class _AppShellState extends State<AppShell> {
             icon: Icon(Icons.bookmark_border),
             selectedIcon: Icon(Icons.bookmark),
             label: 'Saved Plans',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined),
+            selectedIcon: Icon(Icons.bar_chart),
+            label: 'Daily Balance',
           ),
           NavigationDestination(
             icon: Icon(Icons.lightbulb_outline),

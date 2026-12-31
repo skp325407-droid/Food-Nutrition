@@ -93,4 +93,37 @@ class PlateService {
     }
     return 'Your plate has ${top.amount}% less ${top.label} than your ${target.goal.label.toLowerCase()} target.';
   }
+
+  PortionTarget averageOf(Iterable<PortionTarget> targets) {
+    final list = targets.toList();
+    if (list.isEmpty) {
+      const baseline = DietaryGoal.balanced;
+      return PortionTarget(
+        goal: baseline,
+        mealTime: MealTime.lunch,
+        portionSize: PortionSize.medium,
+        vegetables: baseline.vegetables,
+        protein: baseline.protein,
+        grains: baseline.grains,
+      );
+    }
+    final veg = list.map((t) => t.vegetables).reduce((a, b) => a + b) / list.length;
+    final pro = list.map((t) => t.protein).reduce((a, b) => a + b) / list.length;
+    return PortionTarget(
+      goal: DietaryGoal.balanced,
+      mealTime: MealTime.lunch,
+      portionSize: PortionSize.medium,
+      vegetables: veg,
+      protein: pro,
+      grains: (1.0 - veg - pro).toDouble(),
+    );
+  }
+
+  int balanceScore(PortionTarget actual, PortionTarget target) {
+    final totalDeviation = FoodGroup.values
+        .map((g) => deltaPercent(actual, target, g).abs())
+        .reduce((a, b) => a + b);
+    final penalty = (totalDeviation / 2).round();
+    return (100 - penalty).clamp(0, 100);
+  }
 }

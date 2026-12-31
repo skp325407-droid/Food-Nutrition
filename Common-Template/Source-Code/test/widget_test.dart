@@ -1,8 +1,9 @@
 ﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:platecraft/main.dart';
 
 void main() {
-  testWidgets('PlateCraft shows splash then 3-tab navigation shell',
+  testWidgets('PlateCraft shows splash then 4-tab navigation shell',
       (WidgetTester tester) async {
     await tester.pumpWidget(const PlateCraftApp());
 
@@ -13,12 +14,25 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Build a balanced plate for your next meal.'), findsOneWidget);
-    expect(find.text('Build Plate'), findsOneWidget);
-    expect(find.text('Saved Plans'), findsOneWidget);
-    expect(find.text('Tips'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(NavigationBar), matching: find.text('Build Plate')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: find.byType(NavigationBar), matching: find.text('Saved Plans')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: find.byType(NavigationBar), matching: find.text('Daily Balance')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: find.byType(NavigationBar), matching: find.text('Tips')),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('Plate proportions and food selection respond to input',
+  testWidgets('Plate proportions, foods, saving, and daily balance respond to input',
       (WidgetTester tester) async {
     await tester.pumpWidget(const PlateCraftApp());
     await tester.pump(const Duration(milliseconds: 1600));
@@ -26,15 +40,27 @@ void main() {
 
     await tester.tap(find.text('Muscle gain'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('35% protein'), findsOneWidget);
+    expect(find.textContaining('35% protein'), findsWidgets);
 
     await tester.tap(find.text('Roasted broccoli'));
     await tester.pumpAndSettle();
     expect(find.text('On your plate'), findsOneWidget);
     expect(find.text('Roasted broccoli'), findsWidgets);
 
-    await tester.tap(find.text('Save this plate'));
+    await tester.tap(find.text('Save plate'));
     await tester.pumpAndSettle();
     expect(find.text('Plate saved to Saved Plans'), findsOneWidget);
+
+    await tester.tap(find.text('Add to today'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('added to Daily Balance'), findsOneWidget);
+
+    await tester.tap(find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('Daily Balance'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Day at a glance'), findsOneWidget);
+    expect(find.text('1 of 3 meals'), findsOneWidget);
   });
 }

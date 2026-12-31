@@ -10,10 +10,12 @@ class PlateScreen extends StatefulWidget {
   const PlateScreen({
     super.key,
     required this.onSavePlate,
+    required this.onAddToDay,
     this.loadedPlan,
   });
 
   final ValueChanged<SavedPlate> onSavePlate;
+  final ValueChanged<SavedPlate> onAddToDay;
   final SavedPlate? loadedPlan;
 
   @override
@@ -95,8 +97,8 @@ class _PlateScreenState extends State<PlateScreen> {
     });
   }
 
-  void _savePlate() {
-    final plan = SavedPlate(
+  SavedPlate _buildCurrentPlate() {
+    return SavedPlate(
       id: 'custom-${DateTime.now().microsecondsSinceEpoch}',
       name: '${_goal.label} • ${_mealTime.label}',
       target: _target,
@@ -105,9 +107,21 @@ class _PlateScreenState extends State<PlateScreen> {
           group: List<String>.from(_selectedFoods[group] ?? const <String>[]),
       },
     );
+  }
+
+  void _savePlate() {
+    final plan = _buildCurrentPlate();
     widget.onSavePlate(plan);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Plate saved to Saved Plans')),
+    );
+  }
+
+  void _addToDay() {
+    final plan = _buildCurrentPlate();
+    widget.onAddToDay(plan);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${_mealTime.label} added to Daily Balance')),
     );
   }
 
@@ -504,13 +518,24 @@ class _PlateScreenState extends State<PlateScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _savePlate,
-                icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                label: const Text('Save this plate'),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: _addToDay,
+                    icon: const Icon(Icons.event_available_outlined, size: 18),
+                    label: const Text('Add to today'),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _savePlate,
+                    icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                    label: const Text('Save plate'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
