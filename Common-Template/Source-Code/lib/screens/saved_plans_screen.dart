@@ -5,44 +5,16 @@ import '../services/plate_service.dart';
 import '../theme/app_theme.dart';
 
 class SavedPlansScreen extends StatelessWidget {
-  const SavedPlansScreen({super.key, required this.onBuildPlate});
+  const SavedPlansScreen({
+    super.key,
+    required this.savedPlates,
+    required this.onLoadPlate,
+    required this.onDeletePlate,
+  });
 
-  final VoidCallback onBuildPlate;
-
-  static const List<PortionTarget> _presets = [
-    PortionTarget(
-      goal: DietaryGoal.balanced,
-      mealTime: MealTime.lunch,
-      portionSize: PortionSize.medium,
-      vegetables: 0.50,
-      protein: 0.25,
-      grains: 0.25,
-    ),
-    PortionTarget(
-      goal: DietaryGoal.weightLoss,
-      mealTime: MealTime.dinner,
-      portionSize: PortionSize.small,
-      vegetables: 0.50,
-      protein: 0.30,
-      grains: 0.20,
-    ),
-    PortionTarget(
-      goal: DietaryGoal.muscleGain,
-      mealTime: MealTime.lunch,
-      portionSize: PortionSize.large,
-      vegetables: 0.40,
-      protein: 0.35,
-      grains: 0.25,
-    ),
-    PortionTarget(
-      goal: DietaryGoal.energyBoost,
-      mealTime: MealTime.breakfast,
-      portionSize: PortionSize.medium,
-      vegetables: 0.40,
-      protein: 0.20,
-      grains: 0.40,
-    ),
-  ];
+  final List<SavedPlate> savedPlates;
+  final ValueChanged<SavedPlate> onLoadPlate;
+  final ValueChanged<String> onDeletePlate;
 
   @override
   Widget build(BuildContext context) {
@@ -61,62 +33,118 @@ class SavedPlansScreen extends StatelessWidget {
                   Text('Saved Plans', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(
-                    'Quick starting points by goal and meal time. Open Build Plate to try your own mix.',
+                    'Your saved plates and quick starting points. Load one to adjust it on Build Plate.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.mutedMoss),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  ..._presets.map((plan) => Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        '${plan.goal.label} • ${plan.mealTime.label}',
-                                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                                      ),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.sageMint,
-                                        borderRadius: BorderRadius.circular(AppRadii.pill),
-                                      ),
-                                      child: Text(
-                                        '${plan.portionSize.label} portion',
-                                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                              color: AppColors.forestGreen,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                Text(plan.summary, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedMoss)),
-                                const SizedBox(height: 8),
-                                Text(service.tipFor(plan.mealTime), style: Theme.of(context).textTheme.bodyMedium),
-                                const SizedBox(height: AppSpacing.sm),
-                                OutlinedButton.icon(
-                                  onPressed: onBuildPlate,
-                                  icon: const Icon(Icons.tune, size: 18),
-                                  label: const Text('Adjust on Build Plate'),
-                                ),
-                              ],
-                            ),
+                  if (savedPlates.isEmpty)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              const Icon(Icons.bookmark_border, size: 44, color: AppColors.mutedMoss),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text('No saved plates yet', style: Theme.of(context).textTheme.titleMedium),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Build a plate and tap "Save this plate" to keep it here.',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedMoss),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
                           ),
                         ),
-                      )),
+                      ),
+                    )
+                  else
+                    ...savedPlates.map((plan) => Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          plan.name,
+                                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                                        ),
+                                      ),
+                                      if (!plan.isPreset)
+                                        IconButton(
+                                          onPressed: () => onDeletePlate(plan.id),
+                                          icon: const Icon(Icons.delete_outline, size: 20),
+                                          tooltip: 'Delete saved plate',
+                                        ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.sageMint,
+                                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                                        ),
+                                        child: Text(
+                                          '${plan.target.portionSize.label} portion',
+                                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                                color: AppColors.forestGreen,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    plan.target.summary,
+                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedMoss),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(service.tipFor(plan.target.mealTime), style: Theme.of(context).textTheme.bodyMedium),
+                                  _foodChips(context, plan),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  OutlinedButton.icon(
+                                    onPressed: () => onLoadPlate(plan),
+                                    icon: const Icon(Icons.tune, size: 18),
+                                    label: const Text('Load on Build Plate'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        )),
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _foodChips(BuildContext context, SavedPlate plan) {
+    final foods = FoodGroup.values
+        .expand((group) => plan.foodsFor(group))
+        .toList();
+    if (foods.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: foods.map((food) {
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.vegetableLight,
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+            ),
+            child: Text(food, style: Theme.of(context).textTheme.labelSmall),
+          );
+        }).toList(),
       ),
     );
   }

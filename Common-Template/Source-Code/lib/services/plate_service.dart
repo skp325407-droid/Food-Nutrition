@@ -62,4 +62,35 @@ class PlateService {
   }
 
   String tipFor(MealTime mealTime) => mealTips[mealTime] ?? '';
+
+  int deltaPercent(PortionTarget actual, PortionTarget target, FoodGroup group) {
+    return (actual.forGroup(group) * 100).round() -
+        (target.forGroup(group) * 100).round();
+  }
+
+  int maxVariancePercent(PortionTarget actual, PortionTarget target) {
+    return FoodGroup.values
+        .map((g) => deltaPercent(actual, target, g).abs())
+        .reduce((a, b) => a > b ? a : b);
+  }
+
+  String feedbackFor(PortionTarget actual, PortionTarget target) {
+    final variance = maxVariancePercent(actual, target);
+    if (variance <= 3) {
+      return 'Right on target for your ${target.goal.label.toLowerCase()} goal.';
+    }
+    final vegDelta = deltaPercent(actual, target, FoodGroup.vegetables);
+    final proteinDelta = deltaPercent(actual, target, FoodGroup.protein);
+    final grainDelta = deltaPercent(actual, target, FoodGroup.grains);
+    final biggest = [
+      (amount: vegDelta.abs(), label: 'vegetables', sign: vegDelta),
+      (amount: proteinDelta.abs(), label: 'protein', sign: proteinDelta),
+      (amount: grainDelta.abs(), label: 'grains', sign: grainDelta),
+    ]..sort((a, b) => b.amount.compareTo(a.amount));
+    final top = biggest.first;
+    if (top.sign > 0) {
+      return 'A little more ${top.label} than your ${target.goal.label.toLowerCase()} target — try easing back by ${top.amount}%.';
+    }
+    return 'Your plate has ${top.amount}% less ${top.label} than your ${target.goal.label.toLowerCase()} target.';
+  }
 }

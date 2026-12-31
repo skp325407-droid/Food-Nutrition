@@ -7,7 +7,14 @@ import '../services/plate_service.dart';
 import '../theme/app_theme.dart';
 
 class PlateScreen extends StatefulWidget {
-  const PlateScreen({super.key});
+  const PlateScreen({
+    super.key,
+    required this.onSavePlate,
+    this.loadedPlan,
+  });
+
+  final ValueChanged<SavedPlate> onSavePlate;
+  final SavedPlate? loadedPlan;
 
   @override
   State<PlateScreen> createState() => _PlateScreenState();
@@ -15,15 +22,94 @@ class PlateScreen extends StatefulWidget {
 
 class _PlateScreenState extends State<PlateScreen> {
   final PlateService _service = PlateService();
-  DietaryGoal _goal = DietaryGoal.balanced;
-  MealTime _mealTime = MealTime.lunch;
-  PortionSize _portionSize = PortionSize.medium;
+  final Map<FoodGroup, List<String>> _selectedFoods = {
+    FoodGroup.vegetables: [],
+    FoodGroup.protein: [],
+    FoodGroup.grains: [],
+  };
 
-  PortionTarget get _target => _service.targetFor(
+  late DietaryGoal _goal;
+  late MealTime _mealTime;
+  late PortionSize _portionSize;
+  late double _vegetables;
+  late double _protein;
+
+  @override
+  void initState() {
+    super.initState();
+    _applyPlan(widget.loadedPlan);
+  }
+
+  void _applyPlan(SavedPlate? plan) {
+    final target = plan?.target;
+    _goal = target?.goal ?? DietaryGoal.balanced;
+    _mealTime = target?.mealTime ?? MealTime.lunch;
+    _portionSize = target?.portionSize ?? PortionSize.medium;
+    _vegetables = target?.vegetables ?? _goal.vegetables;
+    _protein = target?.protein ?? _goal.protein;
+    for (final group in FoodGroup.values) {
+      _selectedFoods[group] =
+          List<String>.from(plan?.foodsFor(group) ?? const <String>[]);
+    }
+  }
+
+  double get _grains => 1.0 - _vegetables - _protein;
+
+  PortionTarget get _target => PortionTarget(
+        goal: _goal,
+        mealTime: _mealTime,
+        portionSize: _portionSize,
+        vegetables: _vegetables,
+        protein: _protein,
+        grains: _grains,
+      );
+
+  PortionTarget get _goalTarget => _service.targetFor(
         goal: _goal,
         mealTime: _mealTime,
         portionSize: _portionSize,
       );
+
+  void _setGoal(DietaryGoal goal) {
+    setState(() {
+      _goal = goal;
+      _vegetables = goal.vegetables;
+      _protein = goal.protein;
+    });
+  }
+
+  void _toggleFood(FoodGroup group, String food) {
+    setState(() {
+      final list = _selectedFoods[group] ?? <String>[];
+      if (!list.remove(food)) {
+        list.add(food);
+      }
+      _selectedFoods[group] = list;
+    });
+  }
+
+  void _resetToGoal() {
+    setState(() {
+      _vegetables = _goalTarget.vegetables;
+      _protein = _goalTarget.protein;
+    });
+  }
+
+  void _savePlate() {
+    final plan = SavedPlate(
+      id: 'custom-${DateTime.now().microsecondsSinceEpoch}',
+      name: '${_goal.label} • ${_mealTime.label}',
+      target: _target,
+      foods: {
+        for (final group in FoodGroup.values)
+          group: List<String>.from(_selectedFoods[group] ?? const <String>[]),
+      },
+    );
+    widget.onSavePlate(plan);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Plate saved to Saved Plans')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -123,16 +209,32 @@ class _PlateScreenState extends State<PlateScreen> {
   }
 
   Widget _buildControlsCard(BuildContext context) {
+    final proteinMax = (0.90 - _vegetables).clamp(0.20, 0.80).toDouble();
+    final proteinDivisions = ((proteinMax - 0.10) * 100).round();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Customize your plate', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Customize your plate',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _resetToGoal,
+                  icon: const Icon(Icons.restart_alt, size: 18),
+                  label: const Text('Reset to goal'),
+                ),
+              ],
+            ),
             const SizedBox(height: 4),
             Text(
-              'Choose a dietary goal, meal time, and portion size to see the right balance.',
+              'Choose a dietary goal, meal time, and portion size, then fine-tune each food group.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedMoss),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -145,7 +247,7 @@ class _PlateScreenState extends State<PlateScreen> {
                 return ChoiceChip(
                   label: Text(goal.label),
                   selected: _goal == goal,
-                  onSelected: (_) => setState(() => _goal = goal),
+                  onSelected: (_) => _setGoal(goal),
                 );
               }).toList(),
             ),
@@ -181,6 +283,42 @@ class _PlateScreenState extends State<PlateScreen> {
             ),
             const SizedBox(height: 6),
             Text(_portionSize.subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedMoss)),
+            const SizedBox(height: AppSpacing.md),
+            const Divider(height: 1),
+            const SizedBox(height: AppSpacing.md),
+            _label(context, 'Fine-tune your proportions'),
+            const SizedBox(height: AppSpacing.sm),
+            _SliderRow(
+              label: 'Vegetables',
+              percent: (_vegetables * 100).round(),
+              color: AppColors.vegetable,
+              min: 0.10,
+              max: 0.70,
+              divisions: 60,
+              onChanged: (v) => setState(() => _vegetables = v),
+            ),
+            _SliderRow(
+              label: 'Protein',
+              percent: (_protein * 100).round(),
+              color: AppColors.protein,
+              min: 0.10,
+              max: proteinMax,
+              divisions: proteinDivisions > 0 ? proteinDivisions : 1,
+              onChanged: (v) => setState(() => _protein = v),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Row(
+                children: [
+                  Container(width: 10, height: 10, decoration: const BoxDecoration(color: AppColors.grain, shape: BoxShape.circle)),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    'Grains fill the remainder: ${(_grains * 100).round()}%',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -199,7 +337,10 @@ class _PlateScreenState extends State<PlateScreen> {
 
   Widget _buildPlateCard(BuildContext context, PortionTarget target, bool wide) {
     final baseSize = wide ? 320.0 : 280.0;
-    final plateSize = baseSize * target.portionSize.scale.clamp(0.82, 1.18);
+    final plateSize = baseSize * target.portionSize.scale.clamp(0.82, 1.18).toDouble();
+    final selectedSummary = FoodGroup.values
+        .expand((group) => (target.forGroup(group) > 0 ? _selectedFoods[group] ?? const <String>[] : const <String>[]))
+        .toList();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -271,6 +412,30 @@ class _PlateScreenState extends State<PlateScreen> {
                 _LegendDot(color: AppColors.grain, label: 'Grains'),
               ],
             ),
+            if (selectedSummary.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              const Divider(height: 1),
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text('On your plate', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: selectedSummary.map((food) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.sageMint,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                    ),
+                    child: Text(food, style: Theme.of(context).textTheme.labelSmall),
+                  );
+                }).toList(),
+              ),
+            ],
           ],
         ),
       ),
@@ -278,6 +443,7 @@ class _PlateScreenState extends State<PlateScreen> {
   }
 
   Widget _buildSummaryCard(BuildContext context, PortionTarget target) {
+    final goalTarget = _goalTarget;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -287,15 +453,15 @@ class _PlateScreenState extends State<PlateScreen> {
             Text('Balance review', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Text(
-              'See how your plate is apportioned for a ${target.goal.label.toLowerCase()} ${target.mealTime.label.toLowerCase()}.',
+              'Compared with your ${goalTarget.goal.label.toLowerCase()} ${goalTarget.mealTime.label.toLowerCase()} target.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedMoss),
             ),
             const SizedBox(height: AppSpacing.md),
-            _PercentRow(label: 'Vegetables', value: target.vegetables, color: AppColors.vegetable),
+            _PercentRow(label: 'Vegetables', value: target.vegetables, color: AppColors.vegetable, delta: _service.deltaPercent(target, goalTarget, FoodGroup.vegetables)),
             const SizedBox(height: AppSpacing.sm),
-            _PercentRow(label: 'Protein', value: target.protein, color: AppColors.protein),
+            _PercentRow(label: 'Protein', value: target.protein, color: AppColors.protein, delta: _service.deltaPercent(target, goalTarget, FoodGroup.protein)),
             const SizedBox(height: AppSpacing.sm),
-            _PercentRow(label: 'Grains', value: target.grains, color: AppColors.grain),
+            _PercentRow(label: 'Grains', value: target.grains, color: AppColors.grain, delta: _service.deltaPercent(target, goalTarget, FoodGroup.grains)),
             const SizedBox(height: AppSpacing.lg),
             Container(
               width: double.infinity,
@@ -326,10 +492,24 @@ class _PlateScreenState extends State<PlateScreen> {
                   Text(target.summary, style: Theme.of(context).textTheme.bodyMedium),
                   const SizedBox(height: 6),
                   Text(
+                    _service.feedbackFor(target, goalTarget),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedMoss),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
                     'Portion guide: ${target.portionSize.label} (${target.portionSize.subtitle.toLowerCase()}).',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedMoss),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _savePlate,
+                icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                label: const Text('Save this plate'),
               ),
             ),
           ],
@@ -342,12 +522,20 @@ class _PlateScreenState extends State<PlateScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Food group guide', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        Text('Choose foods for each group', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text('Tap a suggestion to add it to your plate preview.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedMoss)),
         const SizedBox(height: AppSpacing.sm),
         LayoutBuilder(builder: (context, constraints) {
           final wide = constraints.maxWidth >= 800;
           final cards = FoodGroup.values
-              .map((group) => _GroupCard(group: group, target: target, service: _service))
+              .map((group) => _GroupCard(
+                    group: group,
+                    target: target,
+                    service: _service,
+                    selected: _selectedFoods[group] ?? const <String>[],
+                    onToggle: (food) => _toggleFood(group, food),
+                  ))
               .toList();
           if (wide) {
             return Row(
@@ -407,6 +595,57 @@ class _PlateScreenState extends State<PlateScreen> {
   }
 }
 
+class _SliderRow extends StatelessWidget {
+  const _SliderRow({
+    required this.label,
+    required this.percent,
+    required this.color,
+    required this.min,
+    required this.max,
+    required this.divisions,
+    required this.onChanged,
+  });
+
+  final String label;
+  final int percent;
+  final Color color;
+  final double min;
+  final double max;
+  final int divisions;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
+            Text('$percent%', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: color)),
+          ],
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: color,
+            thumbColor: color,
+            inactiveTrackColor: color.withValues(alpha: 0.18),
+            overlayColor: color.withValues(alpha: 0.12),
+          ),
+          child: Slider(
+            value: (percent / 100.0).clamp(min, max).toDouble(),
+            min: min,
+            max: max,
+            divisions: divisions,
+            label: '$percent%',
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _BalancePill extends StatelessWidget {
   const _BalancePill({required this.label});
   final String label;
@@ -432,20 +671,33 @@ class _BalancePill extends StatelessWidget {
 }
 
 class _PercentRow extends StatelessWidget {
-  const _PercentRow({required this.label, required this.value, required this.color});
+  const _PercentRow({
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.delta,
+  });
   final String label;
   final double value;
   final Color color;
+  final int delta;
 
   @override
   Widget build(BuildContext context) {
     final pct = (value * 100).round();
+    final sign = delta > 0 ? '+' : '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
+            if (delta != 0)
+              Text(
+                '$sign$delta% vs goal',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedMoss),
+              ),
+            const SizedBox(width: 8),
             Text('$pct%', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: color)),
           ],
         ),
@@ -483,10 +735,18 @@ class _LegendDot extends StatelessWidget {
 }
 
 class _GroupCard extends StatelessWidget {
-  const _GroupCard({required this.group, required this.target, required this.service});
+  const _GroupCard({
+    required this.group,
+    required this.target,
+    required this.service,
+    required this.selected,
+    required this.onToggle,
+  });
   final FoodGroup group;
   final PortionTarget target;
   final PlateService service;
+  final List<String> selected;
+  final ValueChanged<String> onToggle;
 
   Color get _color {
     switch (group) {
@@ -556,14 +816,15 @@ class _GroupCard extends StatelessWidget {
             Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: ideas.map((idea) => Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: _bg,
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                ),
-                child: Text(idea, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.earthBark)),
-              )).toList(),
+              children: ideas.map((idea) {
+                return FilterChip(
+                  label: Text(idea),
+                  selected: selected.contains(idea),
+                  selectedColor: _bg,
+                  showCheckmark: false,
+                  onSelected: (_) => onToggle(idea),
+                );
+              }).toList(),
             ),
           ],
         ),
@@ -580,13 +841,12 @@ class _PlatePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) / 2;
-    final rimRect = Rect.fromCircle(center: center, radius: radius);
-    final plateRect = Rect.fromCircle(center: center, radius: radius - 10);
 
     final rimPaint = Paint()..color = AppColors.plateRim..style = PaintingStyle.fill;
     canvas.drawCircle(center, radius, rimPaint);
     canvas.drawCircle(center, radius, Paint()..color = AppColors.softStone..style = PaintingStyle.stroke..strokeWidth = 2);
 
+    final plateRect = Rect.fromCircle(center: center, radius: radius - 10);
     var start = -math.pi / 2;
     void drawSlice(double fraction, Color color) {
       final sweep = fraction * 2 * math.pi;
@@ -595,12 +855,10 @@ class _PlatePainter extends CustomPainter {
       start += sweep;
     }
 
-    // Half plate vegetables, quarter protein, quarter grains (by target).
     drawSlice(target.vegetables, AppColors.vegetable);
     drawSlice(target.protein, AppColors.protein);
     drawSlice(target.grains, AppColors.grain);
 
-    // Divider lines
     final dividerPaint = Paint()
       ..color = AppColors.pureWhite
       ..style = PaintingStyle.stroke
@@ -613,12 +871,10 @@ class _PlatePainter extends CustomPainter {
       start += fraction * 2 * math.pi;
     }
 
-    // Inner plate shine/border
     canvas.drawCircle(center, radius - 10, Paint()..color = AppColors.pureWhite.withValues(alpha: 0.25)..style = PaintingStyle.stroke..strokeWidth = 2);
 
-    // Labels on slices
-    void drawLabel(double midFractionStart, double fraction, String text) {
-      final mid = -math.pi / 2 + (midFractionStart + fraction / 2) * 2 * math.pi;
+    void drawLabel(double startFraction, double fraction, String text) {
+      final mid = -math.pi / 2 + (startFraction + fraction / 2) * 2 * math.pi;
       final r = radius * 0.58;
       final pos = Offset(center.dx + r * math.cos(mid), center.dy + r * math.sin(mid));
       final tp = TextPainter(

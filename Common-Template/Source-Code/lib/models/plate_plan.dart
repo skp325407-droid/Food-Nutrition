@@ -88,4 +88,37 @@ class PortionTarget {
     return '${(vegetables * 100).round()}% vegetables, '
         '${(protein * 100).round()}% protein, ${(grains * 100).round()}% grains';
   }
+
+  PortionTarget withFractions({
+    required double vegetablesShare,
+    required double proteinShare,
+    required double grainsShare,
+  }) {
+    return PortionTarget(
+      goal: goal,
+      mealTime: mealTime,
+      portionSize: portionSize,
+      vegetables: vegetablesShare,
+      protein: proteinShare,
+      grains: grainsShare,
+    );
+  }
+}
+
+class SavedPlate {
+  const SavedPlate({
+    required this.id,
+    required this.name,
+    required this.target,
+    required this.foods,
+    this.isPreset = false,
+  });
+
+  final String id;
+  final String name;
+  final PortionTarget target;
+  final Map<FoodGroup, List<String>> foods;
+  final bool isPreset;
+
+  List<String> foodsFor(FoodGroup group) => foods[group] ?? const [];
 }
