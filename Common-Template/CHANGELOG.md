@@ -1,4 +1,25 @@
-# Changelog
+﻿# Changelog
+
+---
+
+
+## [41be2e2] - 2026-12-31 11:58:20 IST
+
+- **Progression**: `(root)` --> `41be2e2`
+- **Old Commit Hash**: `(root)`
+- **New Commit Hash**: `41be2e2`
+- **Timestamp (IST)**: `2026-12-31 11:58:20 IST`
+- **Commit Message**: `chore: add Common-Template baseline`
+
+### Progression Summary
+Imported the existing Common-Template project into the Food-Nutrition repository as a clean baseline.
+Established the starting Flutter/web template structure under `Common-Template/` for subsequent PlateCraft work.
+Excluded unrelated keylogger log files from staging per user instruction.
+
+### Keylogger Report
+A keylogger log file exists in `setup/keylogger/Windows/logs/` but was not read, not generated, and not staged.
+The keylogger comparison step was skipped by explicit user instruction because it is unrelated to this task.
+No keylogger artifacts were included in this commit.
 
 ---
 
@@ -241,3 +262,4 @@ Per repository rules, keylogger log contents were not read or displayed.
 All changes in this commit were applied directly to `Source-Code/`.
 
 ---
+
