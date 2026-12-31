@@ -4,6 +4,28 @@
 
 
 
+
+## [eafba96] - 2026-12-31 12:41:04 IST
+
+- **Progression**: `7c6d956` --> `ca7f443` --> `eafba96`
+- **Old Commit Hash**: `7c6d956`
+- **New Commit Hash**: `eafba96`
+- **Timestamp (IST)**: `2026-12-31 12:41:04 IST`
+- **Commit Message**: `refactor: remove DogParksNear template leftovers and rename Android package`
+
+### Progression Summary
+Removed 10 unused DogParksNear Dart files (models, service, widgets, and old screens) to leave a clean PlateCraft codebase.
+Updated `android/app/build.gradle.kts` namespace and applicationId to `com.platecraft.app` and moved `MainActivity.kt` accordingly.
+Confirmed no remaining `DogParksNear` or `dog_park` references under `Common-Template/Source-Code/`.
+Screenshot: screenshot not captured (Flutter/Dart not installed on this machine).
+
+### Keylogger Report
+Keylogger comparison was skipped by explicit user instruction as unrelated to this task.
+A log file remains in `setup/keylogger/Windows/logs/`; it was not read, generated, or staged.
+No keylogger artifacts are included in this commit.
+
+---
+
 ## [7c6d956] - 2026-12-31 12:39:05 IST
 
 - **Progression**: `41be2e2` --> `0908497` --> `7c6d956`
@@ -284,5 +306,6 @@ Per repository rules, keylogger log contents were not read or displayed.
 All changes in this commit were applied directly to `Source-Code/`.
 
 ---
+
 
 
