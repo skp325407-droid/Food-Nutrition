@@ -162,7 +162,7 @@ class _AppShellState extends State<AppShell> {
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.pie_chart_outlined),
+            icon: Icon(Icons.pie_chart_outline),
             selectedIcon: Icon(Icons.pie_chart),
             label: 'Build Plate',
           ),

@@ -43,14 +43,23 @@ class _SplashScreenState extends State<SplashScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  color: AppColors.forestGreen,
-                  borderRadius: BorderRadius.circular(AppRadii.lg),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+                child: Image.asset(
+                  'assets/images/logo.jpg',
+                  width: 160,
+                  height: 150,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: AppColors.forestGreen,
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                    ),
+                    child: const Icon(Icons.dinner_dining, color: AppColors.pureWhite, size: 64),
+                  ),
                 ),
-                child: const Icon(Icons.dinner_dining, color: AppColors.pureWhite, size: 64),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(

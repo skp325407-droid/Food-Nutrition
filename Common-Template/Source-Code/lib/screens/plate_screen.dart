@@ -188,14 +188,23 @@ class _PlateScreenState extends State<PlateScreen> {
       ),
       child: Row(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: AppColors.pureWhite.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(AppRadii.md),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            child: Image.asset(
+              'assets/images/logo.jpg',
+              width: 56,
+              height: 52,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.pureWhite.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                ),
+                child: const Icon(Icons.dinner_dining, color: AppColors.pureWhite, size: 30),
+              ),
             ),
-            child: const Icon(Icons.dinner_dining, color: AppColors.pureWhite, size: 30),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
