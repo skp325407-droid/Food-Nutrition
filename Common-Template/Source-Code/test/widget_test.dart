@@ -1,22 +1,20 @@
-import 'package:dogparksnear/main.dart';
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
+import 'package:platecraft/main.dart';
 
 void main() {
-  testWidgets('DogParksNear shows splash then 5-tab navigation shell',
+  testWidgets('PlateCraft shows splash then 3-tab navigation shell',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const DogParksNearApp());
+    await tester.pumpWidget(const PlateCraftApp());
 
-    expect(find.text('DogParksNear'), findsOneWidget);
-    expect(find.text('Find happy green spaces for your pup'), findsOneWidget);
+    expect(find.text('PlateCraft'), findsOneWidget);
+    expect(find.text('Everyday meal proportion guide'), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 1600));
     await tester.pumpAndSettle();
 
-    expect(find.text('Green Valley Dog Park'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Explore Map'), findsOneWidget);
-    expect(find.text('Favorites'), findsOneWidget);
-    expect(find.text('Reports'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Build a balanced plate for your next meal.'), findsOneWidget);
+    expect(find.text('Build Plate'), findsOneWidget);
+    expect(find.text('Saved Plans'), findsOneWidget);
+    expect(find.text('Tips'), findsOneWidget);
   });
 }

@@ -1,16 +1,24 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
-  static const Color forestGreen = Color(0xFF2E6F40);
-  static const Color leafGreen = Color(0xFF4C9A5A);
-  static const Color sageMint = Color(0xFFE3F0E6);
-  static const Color warmCream = Color(0xFFF7F8F4);
+  static const Color forestGreen = Color(0xFF2F6B4F);
+  static const Color leafGreen = Color(0xFF5A9A6A);
+  static const Color sageMint = Color(0xFFE7F2E8);
+  static const Color warmCream = Color(0xFFFBF9F4);
   static const Color pureWhite = Color(0xFFFFFFFF);
-  static const Color earthBark = Color(0xFF233026);
-  static const Color mutedMoss = Color(0xFF5C6B5F);
-  static const Color softStone = Color(0xFFD8E0D6);
-  static const Color warmAmber = Color(0xFFD99A2B);
-  static const Color clayError = Color(0xFFB84A39);
+  static const Color earthBark = Color(0xFF243126);
+  static const Color mutedMoss = Color(0xFF66756A);
+  static const Color softStone = Color(0xFFDCE5D9);
+  static const Color warmAmber = Color(0xFFE0A63A);
+
+  // Food group colors
+  static const Color vegetable = Color(0xFF4C9A5A);
+  static const Color vegetableLight = Color(0xFFDCEFE0);
+  static const Color protein = Color(0xFFD98B5A);
+  static const Color proteinLight = Color(0xFFF6E6DB);
+  static const Color grain = Color(0xFFE3C46A);
+  static const Color grainLight = Color(0xFFF8F1D8);
+  static const Color plateRim = Color(0xFFF1F4EF);
 }
 
 abstract final class AppSpacing {
@@ -42,79 +50,24 @@ abstract final class AppTheme {
       onSecondaryContainer: AppColors.earthBark,
       tertiary: AppColors.warmAmber,
       onTertiary: AppColors.pureWhite,
-      error: AppColors.clayError,
+      error: Color(0xFFB84A39),
       onError: AppColors.pureWhite,
       surface: AppColors.pureWhite,
       onSurface: AppColors.earthBark,
       onSurfaceVariant: AppColors.mutedMoss,
       outline: AppColors.softStone,
-      outlineVariant: Color(0xFFE6ECE5),
+      outlineVariant: Color(0xFFE8EEE6),
       surfaceContainerLowest: AppColors.pureWhite,
       surfaceContainerLow: AppColors.warmCream,
-      surfaceContainer: Color(0xFFF0F4EE),
-      surfaceContainerHigh: Color(0xFFE8EEE6),
+      surfaceContainer: Color(0xFFF3F6F1),
+      surfaceContainerHigh: Color(0xFFEDF2EA),
       surfaceContainerHighest: AppColors.sageMint,
-    );
-
-    const textTheme = TextTheme(
-      headlineSmall: TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
-        color: AppColors.earthBark,
-      ),
-      titleLarge: TextStyle(
-        fontSize: 20,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.2,
-        color: AppColors.earthBark,
-      ),
-      titleMedium: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: AppColors.earthBark,
-      ),
-      titleSmall: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: AppColors.earthBark,
-      ),
-      bodyMedium: TextStyle(
-        fontSize: 14,
-        height: 1.45,
-        color: AppColors.earthBark,
-      ),
-      bodySmall: TextStyle(
-        fontSize: 12,
-        height: 1.4,
-        color: AppColors.mutedMoss,
-      ),
-      labelLarge: TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: AppColors.forestGreen,
-      ),
-      labelMedium: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        color: AppColors.earthBark,
-      ),
-      labelSmall: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w500,
-        color: AppColors.earthBark,
-      ),
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.warmCream,
-      textTheme: textTheme,
-      iconTheme: const IconThemeData(
-        color: AppColors.earthBark,
-        size: 22,
-      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.warmCream,
         foregroundColor: AppColors.earthBark,
@@ -122,7 +75,7 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0.5,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontSize: 20,
+          fontSize: 22,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.2,
           color: AppColors.earthBark,
@@ -131,69 +84,10 @@ abstract final class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.pureWhite,
         elevation: 0,
-        margin: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
-          side: const BorderSide(color: AppColors.softStone, width: 1),
-        ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.forestGreen,
-          foregroundColor: AppColors.pureWhite,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: 14,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.sm),
-          ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.forestGreen,
-          side: const BorderSide(color: AppColors.forestGreen, width: 1.2),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: 14,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.sm),
-          ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-        ),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.forestGreen,
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.pureWhite,
-        hintStyle: const TextStyle(color: AppColors.mutedMoss, fontSize: 14),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: 14,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: const BorderSide(color: AppColors.softStone),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: const BorderSide(color: AppColors.softStone),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-          borderSide: const BorderSide(color: AppColors.forestGreen, width: 1.5),
+          side: const BorderSide(color: AppColors.softStone),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -212,19 +106,18 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.pureWhite,
         indicatorColor: AppColors.sageMint,
-        elevation: 1,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final isSelected = states.contains(WidgetState.selected);
+          final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? AppColors.forestGreen : AppColors.mutedMoss,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? AppColors.forestGreen : AppColors.mutedMoss,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
-          final isSelected = states.contains(WidgetState.selected);
+          final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: isSelected ? AppColors.forestGreen : AppColors.mutedMoss,
+            color: selected ? AppColors.forestGreen : AppColors.mutedMoss,
             size: 24,
           );
         }),
